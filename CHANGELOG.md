@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.78] — 2026-11-28
+
+- No SDK surface change (lockstep with service 0.3.78: backoffice design-audit fixes; admin screens only).
+
 ## [0.3.77] — 2026-11-27
 
 - No SDK surface change (lockstep with service 0.3.77: a send the sender's vIBAN cannot cover no longer dead-letters on the worker).
