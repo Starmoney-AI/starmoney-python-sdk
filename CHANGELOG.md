@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.82] — 2026-11-30
+
+- No SDK surface change (lockstep with service 0.3.82: Sentry dead letters and error-log templates; server-side only).
+
 ## [0.3.81] — 2026-11-29
 
 - No SDK surface change (lockstep with service 0.3.81: backoffice login lockout shared through Redis; server-side only).
