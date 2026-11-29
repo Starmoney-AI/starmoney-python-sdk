@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.80] — 2026-11-29
+
+- No SDK surface change (lockstep with service 0.3.80: request-path performance; server-side only).
+
 ## [0.3.79] — 2026-11-29
 
 - No SDK surface change (lockstep with service 0.3.79: pooled vIBAN-ledgers connection; server-side only).
