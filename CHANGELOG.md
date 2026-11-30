@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.83] — 2026-11-30
+
+- No SDK surface change (lockstep with service 0.3.83: Sentry and Sauron required on stage and prod; server-side and deploy only).
+
 ## [0.3.82] — 2026-11-30
 
 - No SDK surface change (lockstep with service 0.3.82: Sentry dead letters and error-log templates; server-side only).
