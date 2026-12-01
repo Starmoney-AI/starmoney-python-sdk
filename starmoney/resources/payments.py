@@ -266,7 +266,9 @@ class PaymentsResource:
             ``fee_grid_version``, ``segment`` + ``funding_rail`` (0.3.22: the fee
             depends on who funds the send), ``debits[]`` + ``fee_source`` (0.3.63:
             the per-account breakdown, see :class:`starmoney.Debit`; the bank
-            computes it, never compute it yourself), ``send_remaining_minor``. The resolved IBAN is
+            computes it, never compute it yourself), ``debits_total_minor`` (0.3.84:
+            the sum of every debit's ``total_minor``, what leaves all the customer's
+            accounts; display it, never add it up), ``send_remaining_minor``. The resolved IBAN is
             never returned.
 
         Raises (B-32 envelopes, see docs/ERRORS.md):

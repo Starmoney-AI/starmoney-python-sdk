@@ -77,6 +77,9 @@ class TransferHistoryRow(_TransferHistoryRowBase, total=False):
     # one row per payment: the fee is a line on it, never a row of its own) and
     # where StarMoney's fee comes from; absent from a bank older than 0.3.63.
     debits: Optional[list[Debit]]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
     # B-78 (absent from a bank older than this field). out: the sender's saved
     # payee for this send and the name it carries NOW (the name at send time if
