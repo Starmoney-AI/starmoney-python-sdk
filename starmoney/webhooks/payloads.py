@@ -104,6 +104,9 @@ class FeeLine(TypedDict):
     # StarMoney's fee is taken; absent from a bank older than 0.3.63.
     # ``fee_total_minor`` keeps its meaning (the sum of every fee line).
     debits: NotRequired[list[Debit]]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: NotRequired[int]
     fee_source: NotRequired[FeeSource]
 
 
@@ -185,6 +188,9 @@ class _DeferredTransferSentPayloadRequired(TypedDict):
     # transfer sent without a quote. Always present from bank 0.3.64: read with
     # ``.get()`` against an older bank.
     debits: Optional[list[Debit]]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
     metadata: WebhookMetadata
 
@@ -401,6 +407,9 @@ class PaymentInitiatedPayload(_PaymentInitiatedPayloadRequired, total=False):
     total_debit_minor: int
     # Fee-from-StarMoney (0.3.63), additive: see :class:`FeeLine`.
     debits: list[Debit]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: int
     fee_source: FeeSource
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.
@@ -465,6 +474,9 @@ class PaymentRailFailedPayload(_PaymentRailFailedPayloadRequired, total=False):
     total_debit_minor: int
     # Fee-from-StarMoney (0.3.63), additive: see :class:`FeeLine`.
     debits: list[Debit]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: int
     fee_source: FeeSource
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.
@@ -527,6 +539,9 @@ class PaymentBankStatusPayload(_PaymentBankStatusPayloadRequired, total=False):
     total_debit_minor: int
     # Fee-from-StarMoney (0.3.63), additive: see :class:`FeeLine`.
     debits: list[Debit]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: int
     fee_source: FeeSource
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.

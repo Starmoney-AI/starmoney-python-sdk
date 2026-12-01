@@ -38,6 +38,9 @@ class _DeferredTransferAccountFields(TypedDict):
     # sent without a quote. The bank computes every line; never compute them. Read
     # with ``.get()`` against a bank older than 0.4.0.
     debits: Optional[list[Debit]]
+    # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
+    # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
 
 
