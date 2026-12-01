@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.84] — 2026-12-02
+
+- `debits_total_minor` (owner, 1 Dec 2026: the bank sends the total, the consumer displays it): typed on `FeeLine`, the `payment.*` payloads, `deferred_transfer.sent`, transfer-history rows and the deferred transfer reads; documented on `payments.quote()`. The sum of every `debits[].total_minor`, what leaves all the customer's accounts. Additive: read with `.get()` against a bank older than 0.3.84.
+
 ## [0.3.83] — 2026-11-30
 
 - No SDK surface change (lockstep with service 0.3.83: Sentry and Sauron required on stage and prod; server-side and deploy only).
