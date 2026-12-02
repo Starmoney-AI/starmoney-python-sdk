@@ -192,6 +192,9 @@ class _DeferredTransferSentPayloadRequired(TypedDict):
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
     debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
+    # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
+    # (its bank fee was never recorded): show the amount, no fee line, no total.
+    fee_known: Optional[bool]
     metadata: WebhookMetadata
 
 
@@ -411,6 +414,9 @@ class PaymentInitiatedPayload(_PaymentInitiatedPayloadRequired, total=False):
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
     debits_total_minor: int
     fee_source: FeeSource
+    # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
+    # (its bank fee was never recorded): show the amount, no fee line, no total.
+    fee_known: bool
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.
     segment: FeeSegment
@@ -478,6 +484,9 @@ class PaymentRailFailedPayload(_PaymentRailFailedPayloadRequired, total=False):
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
     debits_total_minor: int
     fee_source: FeeSource
+    # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
+    # (its bank fee was never recorded): show the amount, no fee line, no total.
+    fee_known: bool
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.
     segment: FeeSegment
@@ -543,6 +552,9 @@ class PaymentBankStatusPayload(_PaymentBankStatusPayloadRequired, total=False):
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
     debits_total_minor: int
     fee_source: FeeSource
+    # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
+    # (its bank fee was never recorded): show the amount, no fee line, no total.
+    fee_known: bool
     fee_grid_version: int
     # 0.3.22 (fee grid v2): which pricing segment and which rail paid for the send.
     segment: FeeSegment

@@ -81,6 +81,9 @@ class TransferHistoryRow(_TransferHistoryRowBase, total=False):
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
     debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
+    # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
+    # (its bank fee was never recorded): show the amount, no fee line, no total.
+    fee_known: Optional[bool]
     # B-78 (absent from a bank older than this field). out: the sender's saved
     # payee for this send and the name it carries NOW (the name at send time if
     # the payee was deleted); None when the send matched no saved payee. in (B-79):
