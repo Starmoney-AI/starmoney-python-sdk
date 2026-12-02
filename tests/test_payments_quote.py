@@ -163,6 +163,12 @@ def test_null_empty_or_inconsistent_parts_are_problems(patch, problem):
     assert problem in breakdown_problems({**BREAKDOWN, **patch})
 
 
+def test_a_debit_whose_lines_do_not_add_up_to_its_total_is_a_problem():
+    debits = [dict(BREAKDOWN["debits"][0], total_minor=2500), BREAKDOWN["debits"][1]]
+    problems = breakdown_problems({**BREAKDOWN, "debits": debits, "debits_total_minor": 2501})
+    assert problems == ["debits[0].total_minor 2500 is not the sum of its lines (2600)"]
+
+
 def test_a_debit_without_lines_is_a_problem():
     debits = [dict(BREAKDOWN["debits"][0], lines=[]), BREAKDOWN["debits"][1]]
     assert breakdown_problems({**BREAKDOWN, "debits": debits}) == ["debits[0].lines is missing or empty"]
@@ -208,3 +214,25 @@ async def test_a_complete_deferred_quote_or_none_keeps_the_refusal():
                 "u1", beneficiary_type="msisdn", beneficiary_value="+221771234567", amount_minor=100
             )
         assert exc_info.value is error
+
+
+@pytest.mark.asyncio
+async def test_a_deferred_quote_nested_under_detail_is_checked_too():
+    error = ValidationError(
+        422, "m", {"detail": {"error_code": "RECIPIENT_HAS_NO_ACCOUNT", "message": "m",
+                              "deferred_quote": {"id": "dq1", "digest": "ab"}}}
+    )
+    http = MagicMock()
+    http.post = AsyncMock(side_effect=error)
+    with pytest.raises(QuoteBreakdownMissingError) as exc_info:
+        await PaymentsResource(http).quote(
+            "u1", beneficiary_type="msisdn", beneficiary_value="+221771234567", amount_minor=100
+        )
+    assert exc_info.value.where == "deferred_quote"
+
+
+def test_a_body_that_is_not_an_object_has_no_deferred_quote():
+    from starmoney import deferred_quote_of
+
+    assert deferred_quote_of(["not", "an", "object"]) is None
+    assert deferred_quote_of({"detail": "text"}) is None

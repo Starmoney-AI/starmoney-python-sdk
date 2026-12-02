@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, Optional, TypedDict
 from .._iban import is_valid_iban
 from ..exceptions import APIError, InvalidIBANError
 from ..http_client import HTTPClient
-from ..quote_breakdown import require_quote_breakdown
+from ..quote_breakdown import deferred_quote_of, require_quote_breakdown
 from ..up3.resource import _require_consent_evidence
 
 if TYPE_CHECKING:
@@ -319,7 +319,7 @@ class PaymentsResource:
         except APIError as exc:
             # A RECIPIENT_HAS_NO_ACCOUNT refusal may carry a deferred quote: it is priced to
             # the customer too, so it obeys the same rule (none at all is fine: mid-onboarding).
-            deferred = exc.response_data.get("deferred_quote")
+            deferred = deferred_quote_of(exc.response_data)
             if exc.error_code == "RECIPIENT_HAS_NO_ACCOUNT" and deferred is not None:
                 require_quote_breakdown(deferred, where="deferred_quote")
             raise
