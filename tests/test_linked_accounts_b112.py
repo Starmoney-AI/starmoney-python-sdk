@@ -107,7 +107,13 @@ async def test_the_linked_balance_names_a_link_only_when_asked():
 
 @pytest.mark.asyncio
 async def test_a_quote_carries_the_picked_link():
-    http = _http("post", {"funding_link_id": EPARGNE})
+    breakdown = {
+        "debits": [{"account": "linked", "institution": "bdk", "link_id": EPARGNE, "total_minor": 50_000,
+                    "lines": [{"kind": "amount", "amount_minor": 50_000, "collected_by": None}]}],
+        "debits_total_minor": 50_000,
+        "fee_source": "paying_account",
+    }
+    http = _http("post", {"funding_link_id": EPARGNE, **breakdown})
     payments = PaymentsResource(http)
 
     await payments.quote(

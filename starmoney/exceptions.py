@@ -154,6 +154,24 @@ class PreKycCeilingExceededError(APIError):
     pass
 
 
+class QuoteBreakdownMissingError(StarmoneyError):
+    """A quote came back without its full breakdown and total (0.3.85).
+
+    Owner, 2 Dec 2026: «if the bank sends us a quote, it must have a breakdown AND a
+    total. All the time.» ``payments.quote`` raises this instead of returning a quote
+    that lacks ``debits`` (at least one entry, each with its ``lines``),
+    ``debits_total_minor`` or ``fee_source``, or whose total is not the sum of its
+    debits. The same check runs on the ``deferred_quote`` of a
+    ``RECIPIENT_HAS_NO_ACCOUNT`` refusal. Never show the customer a price from such a
+    quote: it is a bank defect, report it with ``problems``.
+    """
+
+    def __init__(self, where: str, problems: list[str]):
+        self.where = where
+        self.problems = problems
+        super().__init__(f"{where} has no complete breakdown: {'; '.join(problems)}")
+
+
 class RecipientLimitReachedError(APIError):
     """403 - the RECIPIENT has reached the limit of what an unverified account may
     hold (``error_code == "RECIPIENT_LIMIT_REACHED"``, B-102).
