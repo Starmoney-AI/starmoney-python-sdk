@@ -40,6 +40,8 @@ class _DeferredTransferAccountFields(TypedDict):
     debits: Optional[list[Debit]]
     # 0.3.84 (owner, 1 Dec 2026), additive: the sum of every ``debits[].total_minor``,
     # what leaves ALL the customer's accounts. Display it; never add the debits up.
+    # 0.3.86: when ``fee_known`` is False, do NOT show it (nor a fee line): it is the
+    # amount alone, and the bank took a fee that was never recorded. Show the amount.
     debits_total_minor: Optional[int]
     fee_source: Optional[FeeSource]
     # 0.3.86 (owner, 2 Dec 2026): False only when a linked account paid without a quote
