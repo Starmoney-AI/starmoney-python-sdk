@@ -4,8 +4,9 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Literal, Optional, TypedDict
 
 from .._iban import is_valid_iban
-from ..exceptions import InvalidIBANError
+from ..exceptions import APIError, InvalidIBANError
 from ..http_client import HTTPClient
+from ..quote_breakdown import deferred_quote_of, require_quote_breakdown
 from ..up3.resource import _require_consent_evidence
 
 if TYPE_CHECKING:
@@ -269,9 +270,14 @@ class PaymentsResource:
             computes it, never compute it yourself), ``debits_total_minor`` (0.3.84:
             the sum of every debit's ``total_minor``, what leaves all the customer's
             accounts; display it, never add it up), ``send_remaining_minor``. The resolved IBAN is
-            never returned.
+            never returned. 0.3.85 (owner, 2 Dec 2026: no fallbacks): ``debits`` (at least
+            one), ``debits_total_minor`` and ``fee_source`` are always there; a quote without
+            them raises :class:`starmoney.QuoteBreakdownMissingError` instead of returning.
 
         Raises (B-32 envelopes, see docs/ERRORS.md):
+            QuoteBreakdownMissingError (0.3.85): the quote, or the ``deferred_quote`` of a
+                RECIPIENT_HAS_NO_ACCOUNT refusal, lacks its breakdown or total — a bank
+                defect, never priced to the customer;
             ValidationError 422 INVALID_IBAN / INVALID_PHONE /
                 SELF_TRANSFER_NOT_ALLOWED / BENEFICIARY_TYPE_UNSUPPORTED;
             422 RECIPIENT_HAS_NO_ACCOUNT — the number has no creditable
@@ -308,8 +314,16 @@ class PaymentsResource:
             payload["funding_rail"] = funding_rail
         if funding_link_id is not None:
             payload["funding_link_id"] = funding_link_id
-        response = await self.http.post("/payments/quotes", json=payload, user_id=user_id)
-        return response.json()
+        try:
+            response = await self.http.post("/payments/quotes", json=payload, user_id=user_id)
+        except APIError as exc:
+            # A RECIPIENT_HAS_NO_ACCOUNT refusal may carry a deferred quote: it is priced to
+            # the customer too, so it obeys the same rule (none at all is fine: mid-onboarding).
+            deferred = deferred_quote_of(exc.response_data)
+            if exc.error_code == "RECIPIENT_HAS_NO_ACCOUNT" and deferred is not None:
+                require_quote_breakdown(deferred, where="deferred_quote")
+            raise
+        return require_quote_breakdown(response.json())
 
     async def get_status(self, user_id: str, client_transaction_id: str) -> dict[str, Any]:
         """

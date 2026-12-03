@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.85] — 2026-12-03
+
+- `payments.quote()` raises `QuoteBreakdownMissingError` (new, `starmoney.QuoteBreakdownMissingError`, `.where` + `.problems`) when the quote, or the `deferred_quote` of a `RECIPIENT_HAS_NO_ACCOUNT` refusal, lacks `debits` (at least one, each with `lines`), `debits_total_minor` (equal to the sum of `debits[].total_minor`) or `fee_source` (owner, 2 Dec 2026: no fallbacks). New helpers `require_quote_breakdown(quote)` and `breakdown_problems(quote)`. **Roll order (PO, 2 Dec 2026): bank first, then the bot, per environment.** The SDK raises on a quote without its breakdown, so the bot pins SDK 0.3.85 on an environment only after that environment's bank serves 0.3.85; on prod, the bank's 0.3.85 build rolls before the bot's prod image carries the pin. A stage round on it before any go-prod.
+
 ## [0.3.84] — 2026-12-02
 
 - `debits_total_minor` (owner, 1 Dec 2026: the bank sends the total, the consumer displays it): typed on `FeeLine`, the `payment.*` payloads, `deferred_transfer.sent`, transfer-history rows and the deferred transfer reads; documented on `payments.quote()`. The sum of every `debits[].total_minor`, what leaves all the customer's accounts. Additive: read with `.get()` against a bank older than 0.3.84.

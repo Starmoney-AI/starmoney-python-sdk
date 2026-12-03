@@ -78,6 +78,7 @@ from .exceptions import (  # UP3 typed exceptions
     PaymentNotFoundError,
     PhoneCountryNotSupportedError,
     PreKycCeilingExceededError,
+    QuoteBreakdownMissingError,
     PreKycMonthlyCeilingExceededError,
     PreKycTotalCeilingExceededError,
     RateLimitError,
@@ -107,6 +108,7 @@ from .exceptions import (  # UP3 typed exceptions
     UP3TypeRequiredMissing,
     ValidationError,
 )
+from .quote_breakdown import breakdown_problems, deferred_quote_of, require_quote_breakdown
 from .resources.payments import CartAbandonment, StoredMandates
 from .resources.health import ComponentHealth, DeepHealth
 from .resources.recipients import RecipientCheck
@@ -166,6 +168,10 @@ try:
 except PackageNotFoundError:  # running from an uninstalled source checkout
     __version__ = "0.0.0+source"
 __all__ = [
+    "QuoteBreakdownMissingError",
+    "breakdown_problems",
+    "deferred_quote_of",
+    "require_quote_breakdown",
     "PaymentResponseStatus",
     "AccountState",
     "HolderStatus",
