@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.88] — 2026-12-04
+
+- `beneficiary_type` (bank 0.3.88, #2591) on `TransferHistoryRow` and the sender `payment.*` payload types: `"iban"` | `"msisdn"` | `"beneficiary"`, `None` on a send without a quote. Read with `.get("beneficiary_type")` against an older bank. Typing only, no client change.
+
 ## [0.3.87] — 2026-12-04
 
 - `send_with_mandates(quote=…)`: pass `beneficiary_name` for an external IBAN the customer never saved (bank 0.3.87, #2445). The 0.2 cart signs it and the bank uses it as the transfer's name (`nomCredit`) and on the `payment.*` webhooks; without it the transfer is named «Bénéficiaire». It defaults to the quote's `display_name`; a credit keeps the verified «First L.» whatever is passed. **Roll order: bank 0.3.87 before relying on it.**
