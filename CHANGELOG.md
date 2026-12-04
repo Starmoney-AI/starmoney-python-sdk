@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.87] — 2026-12-04
+
+- `send_with_mandates(quote=…)`: pass `beneficiary_name` for an external IBAN the customer never saved (bank 0.3.87, #2445). The 0.2 cart signs it and the bank uses it as the transfer's name (`nomCredit`) and on the `payment.*` webhooks; without it the transfer is named «Bénéficiaire». It defaults to the quote's `display_name`; a credit keeps the verified «First L.» whatever is passed. **Roll order: bank 0.3.87 before relying on it.**
+- A quote paid from a linked BDK account to that same account's IBAN is refused: `APIError` 422 `SELF_TRANSFER_NOT_ALLOWED`, `errors[0].rule == "funding.same_account"` (bank 0.3.87). Offer the StarMoney account as the paying account; from it, the withdrawal to the linked account is allowed.
+
 ## [0.3.86] — 2026-12-03
 
 - `fee_known` (0.3.86, owner 2 Dec 2026) on the transfer-history row, the deferred transfer types and the payment / deferred webhook payloads: `False` only when a linked account paid without a quote (prod's sends from before the move), whose bank fee was never recorded — show the amount, no fee line, no total. A send without a quote now carries `debits` (the amount alone) instead of `None`. **Roll order: bank 0.3.86 before the bot's pin, per environment, after a stage round.**

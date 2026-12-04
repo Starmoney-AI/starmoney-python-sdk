@@ -426,7 +426,12 @@ class PaymentsResource:
           **no instruction fields** in the body: the cart *is* the quote, the
           bank binds it to the quote it stored and confirms the rail and fee it
           previewed. ``amount_minor`` / ``currency`` / ``beneficiary_iban`` /
-          ``beneficiary_name`` are read from the quote (do not pass them).
+          ``beneficiary_name`` are read from the quote (do not pass them), except
+          for an external IBAN the customer never saved: its quote has no
+          ``display_name``, so pass the name they typed as ``beneficiary_name``;
+          the cart signs it and the bank (0.3.87) names the transfer with it
+          (BDK ``nomCredit``, the ``payment.*`` webhooks). A credit keeps the
+          verified «First L.» whatever is passed.
           ``description`` is optional (it becomes the motif after the
           ``sm_reference``). The cart's ``expires_at`` never passes the
           quote's (P12).
