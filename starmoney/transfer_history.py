@@ -99,6 +99,12 @@ class TransferHistoryRow(_TransferHistoryRowBase, total=False):
     # top-up); in: the credit of such a send. False otherwise and on rows from
     # before 0.3.52; absent from an older bank.
     own_account_transfer: bool
+    # #2591 (0.3.88), out rows: how the sender named the recipient, from the
+    # send's quote: "iban" | "msisdn" (a phone number) | "beneficiary" (a saved
+    # payee). None on a send confirmed without a quote, and on in rows. A phone
+    # send that settled at once into a customer's vIBAN says "msisdn" but has no
+    # deferred_transfer_id. Absent from an older bank.
+    beneficiary_type: Optional[str]
 
 
 class TransferHistoryPage(TypedDict):

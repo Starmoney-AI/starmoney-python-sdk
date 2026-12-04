@@ -432,6 +432,11 @@ class PaymentInitiatedPayload(_PaymentInitiatedPayloadRequired, total=False):
     # for a send to anyone else. Added at fan-out to every payment.* event, like
     # the fee line; read with ``.get(..., False)`` against an older bank.
     own_account_transfer: bool
+    # #2591 (0.3.88): how the sender named the recipient, from the send's quote:
+    # "iban" | "msisdn" (a phone number) | "beneficiary" (a saved payee); None
+    # on a send confirmed without a quote. Added at fan-out like the fee line;
+    # read with ``.get("beneficiary_type")`` against an older bank.
+    beneficiary_type: Optional[str]
 
 
 class _PaymentRailFailedPayloadRequired(TypedDict):
@@ -504,6 +509,11 @@ class PaymentRailFailedPayload(_PaymentRailFailedPayloadRequired, total=False):
     # for a send to anyone else. Added at fan-out to every payment.* event, like
     # the fee line; read with ``.get(..., False)`` against an older bank.
     own_account_transfer: bool
+    # #2591 (0.3.88): how the sender named the recipient, from the send's quote:
+    # "iban" | "msisdn" (a phone number) | "beneficiary" (a saved payee); None
+    # on a send confirmed without a quote. Added at fan-out like the fee line;
+    # read with ``.get("beneficiary_type")`` against an older bank.
+    beneficiary_type: Optional[str]
 
 
 class _PaymentBankStatusPayloadRequired(TypedDict):
@@ -574,6 +584,11 @@ class PaymentBankStatusPayload(_PaymentBankStatusPayloadRequired, total=False):
     # for a send to anyone else. Added at fan-out to every payment.* event, like
     # the fee line; read with ``.get(..., False)`` against an older bank.
     own_account_transfer: bool
+    # #2591 (0.3.88): how the sender named the recipient, from the send's quote:
+    # "iban" | "msisdn" (a phone number) | "beneficiary" (a saved payee); None
+    # on a send confirmed without a quote. Added at fan-out like the fee line;
+    # read with ``.get("beneficiary_type")`` against an older bank.
+    beneficiary_type: Optional[str]
 
 
 class _PaymentFeeRefundedPayloadRequired(TypedDict):
@@ -645,6 +660,11 @@ class PaymentReversedPayload(_PaymentReversedPayloadRequired, total=False):
     # for a send to anyone else. Added at fan-out to every payment.* event, like
     # the fee line; read with ``.get(..., False)`` against an older bank.
     own_account_transfer: bool
+    # #2591 (0.3.88): how the sender named the recipient, from the send's quote:
+    # "iban" | "msisdn" (a phone number) | "beneficiary" (a saved payee); None
+    # on a send confirmed without a quote. Added at fan-out like the fee line;
+    # read with ``.get("beneficiary_type")`` against an older bank.
+    beneficiary_type: Optional[str]
 
 
 class _AccountLifecyclePayloadRequired(TypedDict):
