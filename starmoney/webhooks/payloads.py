@@ -211,6 +211,13 @@ class DeferredTransferSentPayload(_DeferredTransferSentPayloadRequired, total=Fa
     """
 
     client_reference: str  # ADR-004: only present when the caller supplied one
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentReceivedPayloadRequired(TypedDict):
@@ -272,6 +279,13 @@ class PaymentReceivedPayload(_PaymentReceivedPayloadRequired, total=False):
     """
 
     client_reference: str  # ADR-004: only present when the caller supplied one
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _DeferredTransferSettledPayloadRequired(TypedDict):
@@ -308,6 +322,13 @@ class DeferredTransferSettledPayload(_DeferredTransferSettledPayloadRequired, to
     """
 
     client_reference: str  # ADR-004: only present when the caller supplied one
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _DeferredTransferClosedPayloadRequired(TypedDict):
@@ -341,6 +362,13 @@ class DeferredTransferClosedPayload(_DeferredTransferClosedPayloadRequired, tota
     """
 
     client_reference: str  # ADR-004: only present when the caller supplied one
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 DeferredTransferExpiredPayload = DeferredTransferClosedPayload
@@ -368,6 +396,13 @@ class DeferredTransferFailedPayload(_DeferredTransferFailedPayloadRequired, tota
     # come from the sender's StarMoney vIBAN (the same number as the ``starmoney_fee`` line of
     # the transfer's ``debits``). Absent otherwise: read with ``.get()``.
     starmoney_fee_minor: int
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentInitiatedPayloadRequired(TypedDict):
@@ -437,6 +472,13 @@ class PaymentInitiatedPayload(_PaymentInitiatedPayloadRequired, total=False):
     # on a send confirmed without a quote. Added at fan-out like the fee line;
     # read with ``.get("beneficiary_type")`` against an older bank.
     beneficiary_type: Optional[str]
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentRailFailedPayloadRequired(TypedDict):
@@ -514,6 +556,13 @@ class PaymentRailFailedPayload(_PaymentRailFailedPayloadRequired, total=False):
     # on a send confirmed without a quote. Added at fan-out like the fee line;
     # read with ``.get("beneficiary_type")`` against an older bank.
     beneficiary_type: Optional[str]
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentBankStatusPayloadRequired(TypedDict):
@@ -589,6 +638,13 @@ class PaymentBankStatusPayload(_PaymentBankStatusPayloadRequired, total=False):
     # on a send confirmed without a quote. Added at fan-out like the fee line;
     # read with ``.get("beneficiary_type")`` against an older bank.
     beneficiary_type: Optional[str]
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentFeeRefundedPayloadRequired(TypedDict):
@@ -619,6 +675,13 @@ class PaymentFeeRefundedPayload(_PaymentFeeRefundedPayloadRequired, total=False)
 
     client_reference: str  # ADR-004: only present when the caller supplied one
     deferred_transfer_id: str  # only on a deferred transfer's settle payment
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _PaymentReversedPayloadRequired(TypedDict):
@@ -665,6 +728,13 @@ class PaymentReversedPayload(_PaymentReversedPayloadRequired, total=False):
     # on a send confirmed without a quote. Added at fan-out like the fee line;
     # read with ``.get("beneficiary_type")`` against an older bank.
     beneficiary_type: Optional[str]
+    # 0.3.89 (owner, 15 Dec 2026): set by the bank at EVERY delivery attempt from the
+    # transfer's / payment's live status. ``superseded`` true = the event announces a
+    # state already left behind (only deferred_transfer.sent, payment.initiated,
+    # payment.accepted can be): answer 200, do not notify the customer. Read with
+    # ``.get("superseded", False)`` / ``.get("current_status")`` against an older bank.
+    superseded: bool
+    current_status: Optional[str]
 
 
 class _AccountLifecyclePayloadRequired(TypedDict):

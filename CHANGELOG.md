@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `superseded` (bool) + `current_status` (str | None) on the `payment.*` and `deferred_transfer.*` webhook payload types (bank 0.3.89, owner 15 Dec 2026). Set at every delivery attempt; `superseded=True` means answer 200 and do not notify the customer. Read with `.get("superseded", False)` against an older bank. Typing only, no client change.
 - `beneficiary_type` (bank 0.3.88, #2591) on `TransferHistoryRow` and the sender `payment.*` payload types: `"iban"` | `"msisdn"` | `"beneficiary"`, `None` on a send without a quote. Read with `.get("beneficiary_type")` against an older bank. Typing only, no client change.
 - `send_with_mandates(quote=…)`: pass `beneficiary_name` for an external IBAN the customer never saved (bank 0.3.87, #2445). The 0.2 cart signs it and the bank uses it as the transfer's name (`nomCredit`) and on the `payment.*` webhooks; without it the transfer is named «Bénéficiaire». It defaults to the quote's `display_name`; a credit keeps the verified «First L.» whatever is passed. **Roll order: bank 0.3.87 before relying on it.**
 - `fee_known` (0.3.86, owner 2 Dec 2026) on the transfer-history row, the deferred transfer types and the payment / deferred webhook payloads: `False` only when a linked account paid without a quote (prod's sends from before the move), whose bank fee was never recorded — show the amount, no fee line, no total. A send without a quote now carries `debits` (the amount alone) instead of `None`. **Roll order: bank 0.3.86 before the bot's pin, per environment, after a stage round.**
