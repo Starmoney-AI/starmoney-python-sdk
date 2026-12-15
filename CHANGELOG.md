@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.90] — 2026-12-15
+
+- No SDK surface change; version kept in lockstep with bank 0.3.90 (give-up event tags for Atelier, server-side only).
+
 ## [0.3.89] — 2026-12-15
 
 - `superseded` (bool) + `current_status` (str | None) on the `payment.*` and `deferred_transfer.*` webhook payload types (bank 0.3.89, owner 15 Dec 2026). Set at every delivery attempt; `superseded=True` means answer 200 and do not notify the customer. Read with `.get("superseded", False)` against an older bank. Typing only, no client change.

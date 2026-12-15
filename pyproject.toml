@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "starmoney-python"
-version = "0.3.89"
+version = "0.3.90"
 description = "Official Python SDK for StarMoney Bank API - Ultra-light async client"
 authors = ["StarMoney Team <dev@starmoney.com>"]
 license = "MIT"
