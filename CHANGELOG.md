@@ -2,13 +2,55 @@
 
 ## [Unreleased]
 
+## [0.3.96] — 2026-12-17
+
 - `accounts.update_profile(..., consent_evidence=...)` (bank 0.3.96, owner 17 Dec 2026): changing email, phone, name, document or address needs the customer's code. Pass a fresh `chat_session_pin_v1` block (same shape as the cart's); it is required locally (`ValueError`, nothing sent) whenever a gated field is passed, single-use across sends and profile changes, valid 300 s. New `ProfileConsentRequiredError` (422 `PROFILE_CONSENT_REQUIRED`); `UP3_EXPIRED` / `UP3_EVIDENCE_REUSED` / `UP3_TYPE_NOT_ACCEPTED` / `UP3_SCHEMA_INVALID` stay `APIError` with `.error_code`. New `WebhookEvent.PROFILE_UPDATED` / `PROFILE_EMAIL_CHANGED` and `ProfileUpdatedPayload`. **Roll order: bank 0.3.96 before the bot relies on it.**
+- `email_changed_at` on the profile read (bank 0.3.96): when the e-mail last changed through a gated `PUT /profile`, by any caller; `None` = never. Documented on `accounts.get_profile()`; read with `.get("email_changed_at")` against an older bank.
+
+## [0.3.90] — 2026-12-15
+
+- No SDK surface change; version kept in lockstep with bank 0.3.90 (give-up event tags for Atelier, server-side only).
+
+## [0.3.89] — 2026-12-15
 
 - `superseded` (bool) + `current_status` (str | None) on the `payment.*` and `deferred_transfer.*` webhook payload types (bank 0.3.89, owner 15 Dec 2026). Set at every delivery attempt; `superseded=True` means answer 200 and do not notify the customer. Read with `.get("superseded", False)` against an older bank. Typing only, no client change.
+
+## [0.3.88] — 2026-12-04
+
 - `beneficiary_type` (bank 0.3.88, #2591) on `TransferHistoryRow` and the sender `payment.*` payload types: `"iban"` | `"msisdn"` | `"beneficiary"`, `None` on a send without a quote. Read with `.get("beneficiary_type")` against an older bank. Typing only, no client change.
+
+## [0.3.87] — 2026-12-04
+
 - `send_with_mandates(quote=…)`: pass `beneficiary_name` for an external IBAN the customer never saved (bank 0.3.87, #2445). The 0.2 cart signs it and the bank uses it as the transfer's name (`nomCredit`) and on the `payment.*` webhooks; without it the transfer is named «Bénéficiaire». It defaults to the quote's `display_name`; a credit keeps the verified «First L.» whatever is passed. **Roll order: bank 0.3.87 before relying on it.**
+- A quote paid from a linked BDK account to that same account's IBAN is refused: `APIError` 422 `SELF_TRANSFER_NOT_ALLOWED`, `errors[0].rule == "funding.same_account"` (bank 0.3.87). Offer the StarMoney account as the paying account; from it, the withdrawal to the linked account is allowed.
+
+## [0.3.86] — 2026-12-03
+
 - `fee_known` (0.3.86, owner 2 Dec 2026) on the transfer-history row, the deferred transfer types and the payment / deferred webhook payloads: `False` only when a linked account paid without a quote (prod's sends from before the move), whose bank fee was never recorded — show the amount, no fee line, no total. A send without a quote now carries `debits` (the amount alone) instead of `None`. **Roll order: bank 0.3.86 before the bot's pin, per environment, after a stage round.**
+
+## [0.3.85] — 2026-12-03
+
 - `payments.quote()` raises `QuoteBreakdownMissingError` (new, `starmoney.QuoteBreakdownMissingError`, `.where` + `.problems`) when the quote, or the `deferred_quote` of a `RECIPIENT_HAS_NO_ACCOUNT` refusal, lacks `debits` (at least one, each with `lines`), `debits_total_minor` (equal to the sum of `debits[].total_minor`) or `fee_source` (owner, 2 Dec 2026: no fallbacks). New helpers `require_quote_breakdown(quote)` and `breakdown_problems(quote)`. **Roll order (PO, 2 Dec 2026): bank first, then the bot, per environment.** The SDK raises on a quote without its breakdown, so the bot pins SDK 0.3.85 on an environment only after that environment's bank serves 0.3.85; on prod, the bank's 0.3.85 build rolls before the bot's prod image carries the pin. A stage round on it before any go-prod.
+
+## [0.3.84] — 2026-12-02
+
+- `debits_total_minor` (owner, 1 Dec 2026: the bank sends the total, the consumer displays it): typed on `FeeLine`, the `payment.*` payloads, `deferred_transfer.sent`, transfer-history rows and the deferred transfer reads; documented on `payments.quote()`. The sum of every `debits[].total_minor`, what leaves all the customer's accounts. Additive: read with `.get()` against a bank older than 0.3.84.
+
+## [0.3.83] — 2026-11-30
+
+- No SDK surface change (lockstep with service 0.3.83: Sentry and Sauron required on stage and prod; server-side and deploy only).
+
+## [0.3.82] — 2026-11-30
+
+- No SDK surface change (lockstep with service 0.3.82: Sentry dead letters and error-log templates; server-side only).
+
+## [0.3.81] — 2026-11-29
+
+- No SDK surface change (lockstep with service 0.3.81: backoffice login lockout shared through Redis; server-side only).
+
+## [0.3.80] — 2026-11-29
+
+- No SDK surface change (lockstep with service 0.3.80: request-path performance; server-side only).
 
 ## [0.3.79] — 2026-11-29
 
