@@ -75,6 +75,9 @@ _EXPECTED_BROADCASTABLE_EVENTS = {
     "account.opened",
     "account.kyc.verified",
     "account.kyc.review_required",
+    # Profile (0.3.96)
+    "profile.updated",
+    "profile.email_changed",
     # Inbound credit
     "payment.received",
     # Beneficiaries by phone (B-27)
@@ -86,7 +89,7 @@ _EXPECTED_BROADCASTABLE_EVENTS = {
 def test_webhook_event_catalog_matches_server_broadcastable_set():
     actual = {member.value for member in WebhookEvent}
     assert actual == _EXPECTED_BROADCASTABLE_EVENTS
-    assert len(_EXPECTED_BROADCASTABLE_EVENTS) == 23
+    assert len(_EXPECTED_BROADCASTABLE_EVENTS) == 25
 
 
 # ---------------------------------------------------------------------------

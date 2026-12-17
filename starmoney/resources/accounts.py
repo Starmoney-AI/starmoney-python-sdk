@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional, Union
 
 from ..http_client import HTTPClient
 from ..transfer_history import TransferHistoryPage
+from ..up3.resource import _require_consent_evidence
 
 
 class AccountsResource:
@@ -724,11 +725,26 @@ class AccountsResource:
         document_type: Optional[str] = None,
         document_number: Optional[str] = None,
         address: Optional[str] = None,
+        consent_evidence: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
         """
         Update the current user's profile information.
 
         Only the provided (non-None) fields are sent in the update request.
+
+        Changing email, phone_number, first_name, last_name, document_type,
+        document_number or address needs the customer's code (service 0.3.96,
+        owner 17 Dec 2026): pass ``consent_evidence``, a fresh
+        ``{"type": "chat_session_pin_v1", "data": {"verified_at", "attempt_count",
+        "session_id_hash"}}`` (same shape as the cart's ``user_consent_evidence``).
+        It is required whenever a gated field is passed (raises ``ValueError``
+        locally otherwise; nothing is sent), single-use (the same check cannot
+        also confirm a send), and valid 300 s. The bank counts a field only when
+        its value differs from the stored one: a request that changes nothing
+        answers 200 and spends nothing. Refusals: 422 ``PROFILE_CONSENT_REQUIRED``
+        (``ProfileConsentRequiredError``), 422 ``UP3_TYPE_NOT_ACCEPTED`` /
+        ``UP3_SCHEMA_INVALID``, 410 ``UP3_EXPIRED``, 409 ``UP3_EVIDENCE_REUSED``
+        (``APIError`` with ``.error_code``).
 
         Args:
             user_id: User ID to update (drives the JWT sub claim).
@@ -758,6 +774,11 @@ class AccountsResource:
             payload["document_number"] = document_number
         if address is not None:
             payload["address"] = address
+
+        if payload:
+            payload["consent_evidence"] = _require_consent_evidence(consent_evidence)
+        elif consent_evidence is not None:
+            payload["consent_evidence"] = consent_evidence
 
         response = await self.http.put("/accounts/profile", json=payload, user_id=user_id)
         return response.json()

@@ -763,6 +763,30 @@ class AccountLifecyclePayload(_AccountLifecyclePayloadRequired, total=False):
 AccountOpenedPayload = AccountLifecyclePayload
 
 
+class _ProfileUpdatedRequired(TypedDict):
+    event_type: str  # profile.updated | profile.email_changed
+    timestamp: str
+    correlation_id: str
+    user_id: str
+    created_by_service: str
+    profile_change_id: str  # pc_<26 hex>
+    changed_fields: list[str]  # email | phone_number | first_name | last_name | ...
+    changed_at: str  # RFC 3339 Z
+    sm_reference: str
+    customer_reference: str  # deprecated name of sm_reference
+    metadata: WebhookMetadata
+
+
+class ProfileUpdatedPayload(_ProfileUpdatedRequired, total=False):
+    """Delivered body for :attr:`WebhookEvent.PROFILE_UPDATED` and
+    :attr:`WebhookEvent.PROFILE_EMAIL_CHANGED` (service 0.3.96). USER_PRIVATE,
+    owner-routed to the service that made the change. Field names only; the
+    e-mail pair is MASKED and present on ``profile.email_changed`` only."""
+
+    email_masked: str  # s***@gmail.com
+    previous_email_masked: str
+
+
 class _BeneficiaryAddedRequired(TypedDict):
     event_type: str  # beneficiary.added
     timestamp: str

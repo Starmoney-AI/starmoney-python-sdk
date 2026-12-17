@@ -248,6 +248,16 @@ class SelfTransferNotAllowedError(APIError):
     the customer's own linked bank account, by IBAN."""
 
 
+class ProfileConsentRequiredError(APIError):
+    """422 ``PROFILE_CONSENT_REQUIRED`` (service 0.3.96, owner 17 Dec 2026): a
+    profile change (email, phone, name, document or address) reached the bank
+    without ``consent_evidence``. Nothing was written. Ask the customer their
+    code and resend with the fresh ``chat_session_pin_v1`` evidence. A stale,
+    reused or malformed one is ``UP3_EXPIRED`` (410) / ``UP3_EVIDENCE_REUSED``
+    (409) / ``UP3_SCHEMA_INVALID`` / ``UP3_TYPE_NOT_ACCEPTED`` (422) on
+    ``error_code``."""
+
+
 class InvalidPhoneError(APIError):
     """422 ``INVALID_PHONE`` — the phone number failed normalisation
     (libphonenumber). ``response_data["detail"]["errors"]`` names the field."""

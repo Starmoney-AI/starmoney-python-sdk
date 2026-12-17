@@ -7,6 +7,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from starmoney.resources.accounts import AccountsResource
+from ._evidence import pin_evidence
 
 
 def _make_resource():
@@ -214,10 +215,17 @@ async def test_update_profile_only_sends_provided_fields():
     mock_resp.json.return_value = {"user_id": "user-1"}
     http.put = AsyncMock(return_value=mock_resp)
 
-    await resource.update_profile("user-1", email="new@example.com", first_name="Jean")
+    evidence = pin_evidence()
+    await resource.update_profile(
+        "user-1", email="new@example.com", first_name="Jean", consent_evidence=evidence
+    )
 
     called_json = http.put.call_args.kwargs["json"]
-    assert called_json == {"email": "new@example.com", "first_name": "Jean"}
+    assert called_json == {
+        "email": "new@example.com",
+        "first_name": "Jean",
+        "consent_evidence": evidence,
+    }
     # phone_number not provided — must NOT appear
     assert "phone_number" not in called_json
 
@@ -229,7 +237,9 @@ async def test_update_profile_calls_put_endpoint():
     mock_resp.json.return_value = {}
     http.put = AsyncMock(return_value=mock_resp)
 
-    await resource.update_profile("user-1", address="123 Rue de Dakar")
+    await resource.update_profile(
+        "user-1", address="123 Rue de Dakar", consent_evidence=pin_evidence()
+    )
 
     http.put.assert_called_once()
     path = http.put.call_args.args[0]
@@ -410,3 +420,30 @@ def test_account_and_verification_status_enums_b94():
     assert {s.value for s in VerificationStatus} == {"not_started", "pending", "verified"}
     assert AccountStatus("active") is AccountStatus.ACTIVE
     assert VerificationStatus("not_started") is VerificationStatus.NOT_STARTED
+
+
+@pytest.mark.asyncio
+async def test_update_profile_requires_evidence_locally_when_a_gated_field_is_passed():
+    """0.3.96: nothing is sent without the customer's code."""
+    resource, http = _make_resource()
+    http.put = AsyncMock()
+
+    with pytest.raises(ValueError, match="consent_evidence is required"):
+        await resource.update_profile("user-1", email="new@example.com")
+    with pytest.raises(ValueError, match="chat_session_pin_v1"):
+        await resource.update_profile(
+            "user-1", address="x", consent_evidence={"type": "service_attestation", "data": {}}
+        )
+    http.put.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_update_profile_without_fields_does_not_require_evidence():
+    resource, http = _make_resource()
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = {}
+    http.put = AsyncMock(return_value=mock_resp)
+
+    await resource.update_profile("user-1")
+
+    assert http.put.call_args.kwargs["json"] == {}

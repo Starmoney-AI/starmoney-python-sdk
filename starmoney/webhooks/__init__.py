@@ -18,6 +18,7 @@ from .payloads import (
     PaymentRailFailedPayload,
     PaymentReceivedPayload,
     PaymentReversedPayload,
+    ProfileUpdatedPayload,
     WebhookMetadata,
 )
 from .validator import WebhookValidator
@@ -42,4 +43,5 @@ __all__ = [
     "AccountOpenedPayload",
     "AccountKycVerifiedPayload",
     "AccountKycReviewRequiredPayload",
+    "ProfileUpdatedPayload",
 ]

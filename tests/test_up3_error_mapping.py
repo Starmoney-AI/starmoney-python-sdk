@@ -12,6 +12,7 @@ import pytest
 
 from starmoney.exceptions import (
     DuplicateResourceError,
+    ProfileConsentRequiredError,
     UP3Error,
     UP3CartAbandoned,
     UP3ExecutionModeMismatch,
@@ -103,3 +104,19 @@ def test_type_not_accepted_422_b32_envelope_maps_to_its_class():
     assert exc_info.value.kind == "validation"
     assert exc_info.value.errors[0]["rule"] == "enum.invalid"
     assert exc_info.value.errors[0]["expected"] == "chat_session_pin_v1"
+
+
+def test_profile_consent_required_422_has_its_own_exception():
+    """0.3.96: PUT /v1/accounts/profile without consent_evidence."""
+    errors = [{"field": "consent_evidence", "rule": "required", "expected": "chat_session_pin_v1"}]
+    body = {
+        "error_code": "PROFILE_CONSENT_REQUIRED",
+        "kind": "validation",
+        "message": "changing email, phone, name, document or address needs a fresh PIN check",
+        "error_id": "corr-1",
+        "errors": errors,
+    }
+    with pytest.raises(ProfileConsentRequiredError) as exc_info:
+        _handle(422, body)
+    assert exc_info.value.error_code == "PROFILE_CONSENT_REQUIRED"
+    assert exc_info.value.errors == errors

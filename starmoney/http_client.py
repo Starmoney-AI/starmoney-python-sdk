@@ -44,6 +44,7 @@ from .exceptions import (
     PreKycTotalCeilingExceededError,
     RateLimitError,
     RecipientLimitReachedError,
+    ProfileConsentRequiredError,
     SelfTransferNotAllowedError,
     ServerError,
     UP3Error,
@@ -168,6 +169,8 @@ class HTTPClient:
             raise PhoneCountryNotSupportedError(response.status_code, message, error_data)
         if error_code == "INVALID_PHONE":
             raise InvalidPhoneError(response.status_code, message, error_data)
+        if error_code == "PROFILE_CONSENT_REQUIRED":
+            raise ProfileConsentRequiredError(response.status_code, message, error_data)
         if error_code == "SELF_TRANSFER_NOT_ALLOWED":
             raise SelfTransferNotAllowedError(response.status_code, message, error_data)
         if error_code == "BENEFICIARY_ADD_LIMIT_REACHED":

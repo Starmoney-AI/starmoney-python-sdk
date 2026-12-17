@@ -106,6 +106,16 @@ class WebhookEvent(str, Enum):
     ACCOUNT_KYC_REVIEW_REQUIRED = "account.kyc.review_required"
 
     # -----------------------------------------------------------------
+    # Profile — sensitivity: USER_PRIVATE (service 0.3.96, owner 17 Dec 2026)
+    # -----------------------------------------------------------------
+    PROFILE_UPDATED = "profile.updated"
+    """A gated profile field (email, phone, name, document, address) changed with
+    a fresh PIN act. Carries the changed field names, never a value."""
+    PROFILE_EMAIL_CHANGED = "profile.email_changed"
+    """Sent in addition to ``profile.updated`` when the e-mail changed: carries
+    ``email_masked`` and ``previous_email_masked`` (``s***@gmail.com``)."""
+
+    # -----------------------------------------------------------------
     # Beneficiaries by phone — sensitivity: USER_PRIVATE (B-27)
     # -----------------------------------------------------------------
     BENEFICIARY_ADDED = "beneficiary.added"
