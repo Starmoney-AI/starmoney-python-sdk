@@ -709,7 +709,9 @@ class AccountsResource:
         Returns:
             UserProfileResponse dict with keys:
               - user_id, first_name, last_name, email, phone_number,
-                kyc_status, document_type, document_number, address, created_at.
+                kyc_status, document_type, document_number, address, created_at,
+                email_changed_at (0.3.96: RFC 3339 Z of the last e-mail change by
+                ANY client, or None if never; hold an e-mail recovery after it).
         """
         response = await self.http.get("/accounts/profile", user_id=user_id)
         return response.json()
